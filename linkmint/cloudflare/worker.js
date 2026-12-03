@@ -282,8 +282,8 @@ async function shortLinkPage(request, env, link) {
   if (!usable(link)) return noLink();
   const title = escapeHtml(link.title); const targetHost = escapeHtml(new URL(link.destination).hostname);
   const description = escapeHtml(link.description || "This short link redirects to " + targetHost + ".");
-  const canonical = origin + "/" + encodeURIComponent(link.code); const image = link.image_key ? origin + "/media/" + encodeURIComponent(link.image_key) : "";
-  const ogImage = image ? '<meta property="og:image" content="' + escapeHtml(image) + '"><meta name="twitter:image" content="' + escapeHtml(image) + '">' : "";
+  const canonical = origin + "/" + encodeURIComponent(link.code); const image = link.image_key ? origin + "/media/" + encodeURIComponent(link.image_key) + ".png" : "";
+  const ogImage = image ? '<meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="' + escapeHtml(image) + '">' : "";
   const preview = image ? '<img src="' + escapeHtml(image) + '" alt="Social preview" style="display:block;width:100%;max-height:260px;object-fit:contain;border:1px solid #e0e9e4;border-radius:12px;background:#f5f7f6;margin:18px 0">' : "";
   const meta = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><meta name="description" content="' + description + '"><link rel="canonical" href="' + canonical + '"><meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="' + canonical + '"><meta property="og:type" content="website">' + ogImage + '<meta name="twitter:card" content="' + (image ? "summary_large_image" : "summary") + '"><meta name="twitter:title" content="' + title + '"><meta name="twitter:description" content="' + description + '"><meta name="robots" content="noindex,nofollow">';
   if (BOT_RE.test(ua)) return page('<!doctype html><html lang="en"><head>' + meta + '</head><body><main><h1>' + title + '</h1><p>' + description + '</p><p>Redirect link. Destination: <a href="' + escapeHtml(link.destination) + '">' + targetHost + '</a></p></main></body></html>', 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300", "X-Robots-Tag": "noindex" });
@@ -326,7 +326,7 @@ export default {
     try {
       if (path === "/api/health") return json({ ok: true, service: "linkmint", database: "cloudflare-d1", storage: "cloudflare-kv" });
       if (path.startsWith("/api/")) return await apiRoutes(request, env, ctx, url);
-      const media = path.match(/^\/media\/([a-f0-9-]{36})$/i); if (media && request.method === "GET") return await getImage(request, env, media[1]);
+      const media = path.match(/^\/media\/([a-f0-9-]{36})(?:\.(?:jpg|jpeg|png|webp))?$/i); if (media && request.method === "GET") return await getImage(request, env, media[1]);
       const go = path.match(/^\/go\/([A-Za-z0-9_-]{3,32})$/); if (go && request.method === "POST") return await continueLink(request, env, ctx, go[1]);
       if (path === "/" && request.method === "GET") return page(APP_HTML);
       if (path === "/privacy" && request.method === "GET") return page(APP_HTML);
