@@ -164,7 +164,7 @@ async function apiRoutes(request, env, ctx, url) {
     const code = url.searchParams.get("code") || "";
     if (!codeOk(code)) return err("Invalid short code.");
     const link = await getLink(env, code);
-    if (!usable(link)) return err("Link is unavailable.", 404);
+    if (!link) return err("Link is unavailable.", 404);
     const svg = await QRCode.toString((env.APP_ORIGIN || APP_ORIGIN) + "/" + encodeURIComponent(link.code), { type: "svg", margin: 1, width: 240 });
     return new Response(svg, { headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" } });
   }
