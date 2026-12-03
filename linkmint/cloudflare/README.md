@@ -23,7 +23,7 @@ D1 stores link metadata and analytics. KV also supplies a best-effort request ra
 
 ## Authentication transition
 
-Manus OAuth is not part of this Worker. It uses a new email/password login with a 12-character minimum and a signed, seven-day secure session cookie. The public signup form does not verify ownership of email addresses. Only the configured Cloudflare account email can claim the initial admin role, and only when accompanied by the one-time `ADMIN_SETUP_CODE`. The code is stored as a Worker secret, not in this repository. After the owner account is registered, normal users can create standard accounts.
+Manus OAuth is not part of this Worker. It uses a new username-or-owner-email/password login with a 12-character minimum and a signed, seven-day secure session cookie. Public self-signup is disabled. The configured owner email can claim the initial admin role once, with the one-time `ADMIN_SETUP_CODE`. The code is stored as a Worker secret, not in this repository. After owner setup, only the owner can create client accounts and assign each client a username and password; clients cannot create accounts.
 
 The old Manus database was inspected using read-only counts: one user row, zero links, zero click events, and zero ad-settings rows. The old account email did not match the connected Cloudflare account identity, so the identity was deliberately not imported or reassigned. No user link or analytics records existed to transfer. The legacy Manus project and database remain unchanged.
 
