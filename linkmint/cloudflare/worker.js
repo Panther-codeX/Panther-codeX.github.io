@@ -289,7 +289,7 @@ async function apiRoutes(request, env, ctx, url) {
   return err("API route not found.", 404);
 }
 
-async function shortLinkPage(request, env, link) {
+async function shortLinkPage(request, env, ctx, link) {
   const ua = request.headers.get("User-Agent") || ""; const url = new URL(request.url); const origin = env.APP_ORIGIN || APP_ORIGIN;
   if (!usable(link)) return noLink();
   const title = escapeHtml(link.title); const targetHost = escapeHtml(new URL(link.destination).hostname);
@@ -299,6 +299,7 @@ async function shortLinkPage(request, env, link) {
   const preview = image ? '<img src="' + escapeHtml(image) + '" alt="Social preview" style="display:block;width:100%;max-height:260px;object-fit:contain;border:1px solid #e0e9e4;border-radius:12px;background:#f5f7f6;margin:18px 0">' : "";
   const meta = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><meta name="description" content="' + description + '"><link rel="canonical" href="' + canonical + '"><meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="' + canonical + '"><meta property="og:type" content="website">' + ogImage + '<meta name="twitter:card" content="' + (image ? "summary_large_image" : "summary") + '"><meta name="twitter:title" content="' + title + '"><meta name="twitter:description" content="' + description + '"><meta name="robots" content="noindex,nofollow">';
   if (BOT_RE.test(ua)) return page('<!doctype html><html lang="en"><head>' + meta + '</head><body><main><h1>' + title + '</h1><p>' + description + '</p><p>Redirect link. Destination: <a href="' + escapeHtml(link.destination) + '">' + targetHost + '</a></p></main></body></html>', 200, { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  return await continueLink(request, env, ctx, link.code);
   let settings = null;
   if (link.monetize) settings = await env.DB.prepare("SELECT enabled,countdown_seconds AS countdownSeconds,placement_html AS placementHtml FROM ad_settings WHERE id=1").first();
   const hasAd = !!settings?.enabled && !!String(settings?.placementHtml || "").trim(); const seconds = hasAd ? Number(settings.countdownSeconds) : 0;
@@ -348,7 +349,7 @@ export default {
       if (request.method === "GET") {
         const code = decodeURIComponent(path.slice(1));
         if (!codeOk(code) || RESERVED.has(code.toLowerCase())) return noLink();
-        const link = await getLink(env, code); if (!usable(link)) return noLink(); return await shortLinkPage(request, env, link);
+        const link = await getLink(env, code); if (!usable(link)) return noLink(); return await shortLinkPage(request, env, ctx, link);
       }
       return new Response("Method not allowed", { status: 405, headers: { Allow: "GET,POST,PATCH,DELETE,OPTIONS" } });
     } catch (error) {
