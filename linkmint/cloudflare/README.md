@@ -8,7 +8,7 @@ From the repository root, install the existing lockfile dependencies and bundle 
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm exec esbuild cloudflare/worker.js --bundle --platform=browser --format=esm --target=es2022 --outfile=cloudflare/worker.bundle.js
+pnpm exec esbuild cloudflare/worker.js --bundle --platform=browser --format=esm --target=es2022 --minify --legal-comments=none --outfile=cloudflare/worker.bundle.js
 ```
 
 The bundle is uploaded as a module Worker. `cloudflare/wrangler.toml` identifies the Worker, D1 binding, and KV binding; for a future CLI deployment, authenticate to the correct Cloudflare account and use `wrangler --config cloudflare/wrangler.toml deploy`. Production secrets are managed in Cloudflare, not in this repository. Never commit secret values or local credential files. The deployed custom domain is `www.ogmail.tech` only; do not attach the zone apex.
@@ -23,7 +23,7 @@ D1 stores link metadata and analytics. KV also supplies a best-effort request ra
 
 ## Authentication and account provisioning
 
-Manus OAuth is not part of this Worker. It uses a username-or-owner-email/password login with a 12-character minimum and a signed, seven-day secure session cookie. Public self-signup is disabled. The configured owner can claim the initial admin role once with a one-time setup code, which is stored as a Worker secret and must never be committed. After owner setup, only the owner can create client accounts and assign each client a username and password; clients cannot create accounts themselves. The first owner account has been provisioned in production.
+Manus OAuth is not part of this Worker. It uses a username-or-owner-email/password login with a 12-character minimum and a signed, seven-day secure session cookie. Public self-signup is disabled. The initial admin account has been provisioned in production. Public self-signup and the one-time owner setup endpoint are now disabled. Only the owner can create client accounts and assign each client a username and password; clients cannot create accounts themselves. Production setup codes and secrets are stored in Cloudflare and must never be committed.
 
 The previous Manus database was inspected using read-only counts: one user row, zero links, zero click events, and zero ad-settings rows. The old account email did not match the connected Cloudflare account identity, so the identity was deliberately not imported or reassigned. No user link or analytics records existed to transfer. The legacy Manus project and database remain unchanged.
 
