@@ -1,0 +1,358 @@
+const APP_ORIGIN = "https://www.ogmail.tech";
+const BOT_RE = /whatsapp|facebookexternalhit|facebot|telegrambot|twitterbot|xbot|discordbot|slackbot|linkedinbot|skypeuripreview|googlebot|bingbot|crawler|spider|preview/i;
+const RESERVED = new Set(["api", "media", "go", "privacy", "terms", "favicon.ico", "robots.txt", "health"]);
+const encoder = new TextEncoder();
+import QRCode from "qrcode";
+
+const APP_HTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7f6"><title>LinkMint — useful links, clear insight</title><meta name="description" content="Create branded short links with accurate social previews and transparent analytics."><style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17231f;background:#f5f7f6;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:#6c7c74}.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;color:#183b2d;text-decoration:none}.brand-mark{height:34px;width:34px;border-radius:11px;background:#167a54;color:#fff;display:grid;place-items:center;font-size:18px}.auth-wrap{min-height:100vh;display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,480px);background:#f5f7f6}.auth-story{padding:52px 8vw;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(140deg,#e5f4eb,#f4f7f5 58%,#e8f0ec)}.story-copy{max-width:560px;margin:auto 0}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#16805a;font-weight:800}.story-copy h1{font-size:clamp(38px,5vw,66px);line-height:1.02;letter-spacing:-.055em;margin:18px 0}.story-copy p{font-size:17px;line-height:1.7;color:#53675d;max-width:500px}.story-note{font-size:12px;color:#62746a}.auth-panel{display:flex;align-items:center;padding:40px clamp(24px,5vw,64px);background:#fff}.auth-box{width:100%;max-width:370px;margin:auto}.auth-box h2{font-size:28px;letter-spacing:-.04em;margin:12px 0 6px}.auth-box>p{font-size:14px;line-height:1.6;color:#687a70}.switcher{display:flex;gap:5px;padding:4px;background:#f1f5f2;border-radius:12px;margin:26px 0 20px}.switcher button{flex:1;border:0;background:transparent;color:#607067;border-radius:9px;padding:10px;font-weight:700}.switcher button.active{background:white;color:#1b3e30;box-shadow:0 1px 4px #173b2a12}.field{display:block;margin:14px 0;font-size:12px;font-weight:700;color:#33473d}.field small{float:right;font-size:11px;color:#87958e;font-weight:500}.field input,.field textarea,.field select{display:block;width:100%;margin-top:7px;border:1px solid #dbe4de;border-radius:10px;background:#fff;padding:11px 12px;outline:none;color:#17231f}.field input:focus,.field textarea:focus{border-color:#4aa27b;box-shadow:0 0 0 3px #37a06a1a}.field textarea{min-height:76px;resize:vertical}.btn{border:0;border-radius:10px;background:#167a54;color:#fff;font-weight:750;padding:11px 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .15s}.btn:hover{background:#116744;transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}.btn.secondary{background:#fff;color:#284738;border:1px solid #dce5df}.btn.secondary:hover{background:#f6f9f7}.btn.danger{background:#fff;color:#a7473b;border:1px solid #f0d7d3}.btn.small{padding:7px 9px;font-size:12px;border-radius:8px}.btn.full{width:100%;margin-top:9px}.message{padding:10px 12px;border-radius:10px;font-size:13px;margin:12px 0;line-height:1.45}.message.error{color:#9c3e34;background:#fff0ed}.message.ok{color:#176442;background:#eaf7ef}.auth-footer{font-size:11px;line-height:1.6;color:#819087;margin-top:20px}.app{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}.sidebar{background:#fff;border-right:1px solid #e6ece8;padding:24px 16px;display:flex;flex-direction:column;min-height:100vh}.sidebar .brand{padding:0 10px 26px}.workspace{display:flex;gap:10px;align-items:center;padding:11px 10px;border:1px solid #e8eeea;border-radius:12px;margin-bottom:24px}.avatar{width:34px;height:34px;border-radius:11px;background:#e4f3ea;color:#1b7652;font-weight:800;display:grid;place-items:center;flex:none}.workspace-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700}.workspace-name small{display:block;color:#88978f;font-size:10px;margin-top:3px;font-weight:500}.nav-label{font-size:10px;letter-spacing:.12em;color:#9aa69f;font-weight:800;padding:0 11px 8px}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;text-align:left;color:#627168;border-radius:10px;padding:10px 11px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:11px}.nav button.active,.nav button:hover{background:#edf6f0;color:#176d4b}.nav .nav-icon{font-size:16px;width:18px;text-align:center}.side-bottom{margin-top:auto}.side-card{background:#f2f8f4;border:1px solid #e1efe5;padding:14px;border-radius:13px;margin:20px 2px}.side-card b{font-size:12px}.side-card p{font-size:11px;color:#667b6f;line-height:1.5;margin:7px 0 0}.user-row{border-top:1px solid #edf0ee;padding:14px 7px 0;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:650;min-width:0}.user-row span.email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.user-row button{border:0;background:none;color:#718078;font-size:17px}.main{min-width:0}.topbar{height:66px;background:#fff;border-bottom:1px solid #e8eeea;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,52px);position:sticky;top:0;z-index:2}.crumb{font-size:12px;color:#88958d}.crumb b{color:#34493e}.topright{display:flex;align-items:center;gap:14px;font-size:11px;color:#698075}.secure{display:flex;align-items:center;gap:6px}.content{max-width:1220px;padding:34px clamp(18px,4vw,52px) 50px;margin:0 auto}.heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}.heading-row h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.045em;margin:7px 0}.heading-row p{margin:0;color:#6f8076;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}.stat{background:#fff;border:1px solid #e6ece8;border-radius:14px;padding:16px}.stat span{font-size:11px;color:#718179}.stat strong{display:block;font-size:25px;letter-spacing:-.04em;margin:10px 0 3px}.stat small{font-size:10px;color:#95a199}.panel{background:#fff;border:1px solid #e4ebe6;border-radius:15px;padding:20px;margin-bottom:18px;box-shadow:0 4px 20px #1c50330a}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:17px}.panel-head h2{font-size:16px;margin:0;letter-spacing:-.02em}.panel-head p{font-size:11px;color:#829087;margin:5px 0 0}.badge{font-size:9px;font-weight:800;letter-spacing:.08em;padding:6px 8px;border-radius:99px;background:#edf6f0;color:#307654}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.span2{grid-column:1/-1}.form-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px}.check{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:#3f574a}.check input{accent-color:#167a54;margin-top:2px}.check small{display:block;color:#85948c;font-size:10px;margin-top:3px}.file-preview{display:flex;align-items:center;gap:10px;color:#687a70;font-size:11px;margin:3px 0 10px}.file-preview img{width:54px;height:38px;border-radius:7px;object-fit:cover}.result{display:flex;align-items:center;gap:11px;background:#eff8f2;border:1px solid #d9eddf;border-radius:11px;padding:12px;margin-top:15px;flex-wrap:wrap}.result a{color:#176d4b;font-weight:700;font-size:12px;overflow-wrap:anywhere}.result .grow{flex:1}.table-tools{display:flex;gap:8px;align-items:center}.search{border:1px solid #e0e8e3;border-radius:9px;padding:8px 10px;font-size:12px;min-width:160px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:660px}th{text-align:left;color:#94a098;font-size:9px;letter-spacing:.09em;padding:10px 9px;border-bottom:1px solid #edf1ee}td{padding:12px 9px;border-bottom:1px solid #f0f3f1;font-size:12px;vertical-align:middle}tr:last-child td{border-bottom:0}.short-link{font-weight:750;color:#176d4b;text-decoration:none}.short-link:hover{text-decoration:underline}.subtext{display:block;font-size:10px;color:#87958d;margin-top:4px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dest{color:#677a70;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-decoration:none}.status{border:0;border-radius:99px;padding:5px 8px;font-size:10px;font-weight:750}.status.on{background:#e8f5ec;color:#28774f}.status.off{background:#f3f4f3;color:#7a837e}.row-actions{display:flex;gap:5px;justify-content:flex-end}.empty{padding:36px 12px;text-align:center;color:#829087;font-size:12px}.empty b{display:block;color:#3d5348;margin-bottom:5px}.bar-list{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:100px 1fr 55px;gap:9px;align-items:center;font-size:11px;color:#65786e}.bar{height:7px;border-radius:99px;background:#edf3ef;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:#21825b}.analytics-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.legal{max-width:800px;margin:auto}.legal h1{letter-spacing:-.04em}.legal p{color:#66786f;line-height:1.7;font-size:14px}.toast{position:fixed;right:20px;bottom:20px;background:#172c22;color:white;padding:11px 15px;border-radius:10px;font-size:12px;box-shadow:0 9px 30px #0003;z-index:9;max-width:330px}.mobile-menu{display:none}.footer{font-size:10px;color:#93a098;display:flex;justify-content:space-between;gap:12px;margin-top:28px}.toggle{display:flex;align-items:center;gap:10px}.admin-form textarea{min-height:180px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px}.modal{position:fixed;inset:0;background:#0b1b1288;display:grid;place-items:center;z-index:5;padding:20px}.modal-card{width:min(560px,100%);background:white;border-radius:16px;padding:22px;max-height:90vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head button{border:0;background:transparent;font-size:22px;color:#75837b}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+@media(max-width:920px){.app{grid-template-columns:210px 1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.auth-wrap{grid-template-columns:1fr}.auth-story{min-height:240px;padding:25px 24px 20px}.story-copy{margin:42px 0 22px}.story-copy h1{font-size:40px}.story-copy p{font-size:14px}.story-note{display:none}.app{display:block}.sidebar{min-height:auto;position:sticky;top:0;z-index:3;padding:10px 14px;border-right:0;border-bottom:1px solid #e6ece8;display:block}.sidebar .brand{padding:0}.workspace,.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;margin-top:10px}.nav button{white-space:nowrap;padding:8px 10px}.topbar{display:none}.content{padding:24px 14px 35px}.heading-row{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.panel{padding:15px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}.analytics-grid{grid-template-columns:1fr}.footer{flex-direction:column}.search{min-width:120px}.panel-head{align-items:center}}
+</style></head><body><div id="root"></div><div id="toast" class="toast hidden"></div><script>
+(function(){
+var root=document.getElementById('root'),toastNode=document.getElementById('toast'),ownerEmail='';
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function notify(s){toastNode.textContent=s;toastNode.classList.remove('hidden');setTimeout(function(){toastNode.classList.add('hidden')},3200)}
+async function api(path,opts){opts=opts||{};opts.credentials='same-origin';opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});var r=await fetch(path,opts);var data={};try{data=await r.json()}catch(e){}if(!r.ok)throw new Error(data.error||('Request failed ('+r.status+')'));return data}
+function showAuth(mode,msg){var signup=mode==='signup';root.innerHTML='<div class="auth-wrap"><section class="auth-story"><a class="brand" href="/"><span class="brand-mark">↗</span>linkmint</a><div class="story-copy"><div class="eyebrow">SMART LINKS, CLEAR RESULTS</div><h1>Links that do more.</h1><p>Shorten, share, and understand every destination from one calm workspace. Preview exactly what people and social platforms will see.</p></div><div class="story-note">Transparent redirects · Useful analytics · Your links stay yours</div></section><section class="auth-panel"><div class="auth-box"><div class="eyebrow">YOUR WORKSPACE</div><h2>'+(signup?'Set up the site owner':'Good to see you')+'</h2><p>'+(signup?'Owner-only setup. Clients cannot self-register; the site owner creates their accounts.':'Sign in to manage your short links and see recorded visits.')+'</p><div class="switcher"><button id="tabLogin" class="'+(!signup?'active':'')+'">Sign in</button><button id="tabSignup" class="'+(signup?'active':'')+'">Create account</button></div><div id="authMsg" class="message error '+(msg?'':'hidden')+'">'+esc(msg||'')+'</div><form id="authForm"><label class="field">Username or owner email<input name="email" type="text" required autocomplete="username" maxlength="320" placeholder="client-name or owner@example.com"></label><label class="field">Password<input name="password" type="password" required minlength="12" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="At least 12 characters"></label>'+(signup?'<label class="field">Owner setup code <small>site owner only</small><input name="adminCode" type="password" autocomplete="off" placeholder="Leave blank for a standard account"></label>':'')+'<button class="btn full" id="submitAuth" type="submit">'+(signup?'Create account':'Sign in')+'</button></form><div class="auth-footer">Use a unique password. LinkMint stores a salted password hash; the public signup flow does not verify email ownership. Continue only if you trust this deployment.</div></div></section></div>';
+document.getElementById('tabLogin').onclick=function(){showAuth('login')};document.getElementById('tabSignup').onclick=function(){showAuth('signup')};document.getElementById('authForm').onsubmit=async function(e){e.preventDefault();var fd=new FormData(e.currentTarget),btn=document.getElementById('submitAuth');btn.disabled=true;try{var payload={email:fd.get('email'),password:fd.get('password')};if(signup)payload.adminCode=fd.get('adminCode');await api(signup?'/api/signup':'/api/login',{method:'POST',body:JSON.stringify(payload)});await load()}catch(err){document.getElementById('authMsg').textContent=err.message;document.getElementById('authMsg').classList.remove('hidden')}finally{btn.disabled=false}};
+}
+var state={me:null,links:[],page:'Overview',search:'',settings:null,analytics:null};
+function short(code){return location.origin+'/'+encodeURIComponent(code)}
+async function load(){try{var r=await api('/api/me');state.me=r.user;await loadLinks();render()}catch(e){state.me=null;showAuth('login')}}
+async function loadLinks(){state.links=(await api('/api/links')).links}
+function render(){if(!state.me){showAuth('login');return}var total=state.links.reduce(function(n,l){return n+l.clicks},0);var active=state.links.filter(function(l){return l.enabled&&(!l.expiresAt||l.expiresAt>Date.now())&&(l.clickLimit==null||l.clicks<l.clickLimit)}).length;var nav=['Overview','My links','Analytics'];if(state.me.role==='admin')nav.push('Admin settings');var current=state.page;
+root.innerHTML='<div class="app"><aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">↗</span>linkmint</a><div class="workspace"><span class="avatar">'+esc((state.me.email||'U').slice(0,1).toUpperCase())+'</span><span class="workspace-name">'+esc(state.me.email)+'<small>'+(state.me.role==='admin'?'Site administrator':'Personal workspace')+'</small></span></div><div class="nav-label">WORKSPACE</div><nav class="nav">'+nav.map(function(n){var icon=n==='Overview'?'◫':n==='My links'?'↗':n==='Analytics'?'▥':'⚙';return '<button data-page="'+esc(n)+'" class="'+(current===n?'active':'')+'"><span class="nav-icon">'+icon+'</span>'+esc(n)+'</button>'}).join('')+'</nav><div class="side-bottom"><div class="side-card"><b>LinkMint insights</b><p>See real continuations, compare link performance, and keep your destinations up to date.</p></div><div class="user-row"><span class="avatar">'+esc((state.me.email||'U').slice(0,1).toUpperCase())+'</span><span class="email">'+esc(state.me.email)+'</span><button id="logout" title="Sign out">↪</button></div></div></aside><main class="main"><header class="topbar"><div class="crumb">Workspace&nbsp; / &nbsp;<b>'+esc(current)+'</b></div><div class="topright"><span class="secure">● Secure workspace</span><span>'+esc(state.me.email)+'</span></div></header><div class="content"><div class="heading-row"><div><div class="eyebrow">LINKMINT WORKSPACE</div><h1>'+esc(current==='Overview'?'Your links, at a glance.':current==='My links'?'Manage your links':current==='Analytics'?'Traffic that tells a story.':'Site monetization settings')+'</h1><p>'+esc(current==='Overview'?'Create, share, and keep tabs on the links that matter.':current==='My links'?'Update destinations, aliases, and link status.':current==='Analytics'?'A privacy-conscious view of human link continuations.':'Manage the global advertising placement and disclosure.')+'</p></div><button class="btn secondary" id="refresh">↻ Refresh</button></div>'+ (current==='Admin settings'?adminView():current==='Analytics'?analyticsView():current==='My links'?linksView():overviewView(total,active))+'<footer class="footer"><span>LinkMint · Transparent links, useful insight.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Earnings are unavailable without a real reporting feed.</span></footer></div></main></div>';
+root.querySelectorAll('[data-page]').forEach(function(b){b.onclick=function(){state.page=b.dataset.page;render();if(state.page==='Analytics')loadAnalytics()}});
+document.getElementById('logout').onclick=async function(){try{await api('/api/logout',{method:'POST',body:'{}'})}catch(e){}state.me=null;showAuth('login')};document.getElementById('refresh').onclick=async function(){await loadLinks();render();notify('Workspace refreshed')};wireActions();
+}
+function overviewView(total,active){return '<section class="stats"><div class="stat"><span>Recorded visits</span><strong>'+total.toLocaleString()+'</strong><small>Human continuations; recognized preview crawlers excluded</small></div><div class="stat"><span>Active links</span><strong>'+active.toLocaleString()+'</strong><small>Enabled and within expiry/click limits</small></div><div class="stat"><span>Links created</span><strong>'+state.links.length.toLocaleString()+'</strong><small>Across your workspace</small></div><div class="stat"><span>Ad earnings</span><strong style="font-size:18px">Not connected</strong><small>No reporting integration is configured</small></div></section>'+createView()+'<section class="panel"><div class="panel-head"><div><h2>Recent links</h2><p>Continue actions are recorded; crawler requests are not.</p></div><button class="btn secondary small" data-page="My links">All links</button></div>'+linksTable(state.links.slice(0,8))+'</section>'}
+function createView(){return '<section class="panel"><div class="panel-head"><div><h2>Make a new short link</h2><p>Set a safe destination and customize its social preview.</p></div><span class="badge">QUICK CREATE</span></div><form id="createForm" class="form-grid"><label class="field span2">Destination URL <small>Required · HTTP or HTTPS</small><input type="url" name="destination" required maxlength="2048" placeholder="https://example.com/your-long-link"></label><label class="field">Custom alias <small>Optional</small><input name="code" maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" placeholder="your-alias"></label><label class="field">Social title <small>Optional</small><input name="title" maxlength="200" placeholder="A clear, accurate title"></label><label class="field span2">Description <small>Optional · 500 characters</small><textarea name="description" maxlength="500" placeholder="Tell people what they will find at the destination."></textarea></label><label class="field span2">Social preview image <small>JPEG, PNG, or WEBP · max 5 MB</small><input id="imageFile" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="imagePreview" class="file-preview hidden"></div><label class="field">Expires at <small>Optional</small><input type="datetime-local" name="expiresAt"></label><label class="field">Maximum continuations <small>Optional</small><input type="number" name="clickLimit" min="1" step="1" placeholder="No limit"></label><div class="form-row span2"><label class="check"><input type="checkbox" name="monetize" checked><span><b>Transparent interstitial</b><small>Keep a disclosure and explicit Continue step. Ads only appear if the site admin configured a placement.</small></span></label><button class="btn" type="submit" id="createBtn">＋ Create short link</button></div></form><div id="createResult"></div></section>'}
+function linksTable(rows){if(!rows.length)return '<div class="empty"><b>No links yet</b>Create a destination above to make your first short link.</div>';return '<div class="table-wrap"><table><thead><tr><th>SHORT LINK</th><th>DESTINATION</th><th>VISITS</th><th>STATUS</th><th></th></tr></thead><tbody>'+rows.map(function(l){var status=l.enabled&&(!l.expiresAt||l.expiresAt>Date.now())&&(l.clickLimit==null||l.clicks<l.clickLimit);return '<tr><td><a class="short-link" href="/'+encodeURIComponent(l.code)+'" target="_blank" rel="noopener">www.ogmail.tech/'+esc(l.code)+'</a><span class="subtext">'+esc(l.title)+'</span></td><td><span class="dest" title="'+esc(l.destination)+'">'+esc(l.destination)+'</span><span class="subtext">'+(l.monetize?'Monetization enabled':'No ads')+(l.expiresAt?' · expires '+new Date(l.expiresAt).toLocaleDateString():'')+'</span></td><td><b>'+Number(l.clicks).toLocaleString()+'</b></td><td><button class="status '+(status?'on':'off')+'" data-toggle="'+esc(l.id)+'">'+(status?'Active':'Paused')+'</button></td><td><div class="row-actions"><button class="btn secondary small" data-copy="'+esc(l.code)+'" title="Copy link">Copy</button><a class="btn secondary small" href="/api/qr?code='+encodeURIComponent(l.code)+'" target="_blank" rel="noopener" title="Open QR code">QR</a><button class="btn secondary small" data-edit="'+esc(l.id)+'" title="Edit">Edit</button><button class="btn danger small" data-delete="'+esc(l.id)+'" title="Delete">×</button></div></td></tr>'}).join('')+'</tbody></table></div>'}
+function linksView(){return '<section class="panel"><div class="panel-head"><div><h2>All your short links</h2><p>Search, copy, edit, pause, and remove destinations.</p></div><div class="table-tools"><input class="search" id="search" type="search" placeholder="Search links" value="'+esc(state.search)+'"><button class="btn secondary small" data-page="Overview">＋ New link</button></div></div><div id="linkRows">'+linksTable(filterLinks())+'</div></section>'}
+function filterLinks(){var q=state.search.toLowerCase();return state.links.filter(function(l){return (l.code+' '+l.title+' '+l.destination).toLowerCase().indexOf(q)>=0})}
+function analyticsView(){var a=state.analytics;if(!a)return '<section class="panel"><div class="empty">Loading analytics…</div></section>';return '<section class="stats"><div class="stat"><span>All-time continuations</span><strong>'+Number(a.total||0).toLocaleString()+'</strong><small>Recorded after a human Continue action</small></div><div class="stat"><span>Recent 30 days</span><strong>'+Number(a.recent||0).toLocaleString()+'</strong><small>Recorded continuation events</small></div><div class="stat"><span>Top browser</span><strong style="font-size:20px">'+esc((a.browsers||[])[0]?.browser||'—')+'</strong><small>Based on captured user-agent family</small></div><div class="stat"><span>Countries</span><strong style="font-size:18px">Not collected</strong><small>Country-level analytics are disabled</small></div></section><div class="analytics-grid"><section class="panel"><div class="panel-head"><div><h2>Daily visits</h2><p>Last 14 days</p></div></div><div class="bar-list">'+(a.days||[]).map(function(d){var max=Math.max.apply(null,(a.days||[]).map(function(x){return x.count}).concat([1]));return '<div class="bar-row"><span>'+esc(d.day)+'</span><span class="bar"><i style="width:'+Math.round(100*d.count/max)+'%"></i></span><b>'+d.count+'</b></div>'}).join('')+'</div></section><section class="panel"><div class="panel-head"><div><h2>Top links</h2><p>Recorded visits by destination</p></div></div>'+linksTable((a.topLinks||[]).map(function(l){return state.links.find(function(x){return x.id===l.id})||l}))+'</section></div><section class="panel"><div class="panel-head"><div><h2>Device and browser mix</h2><p>Coarse user-agent categories; raw IP addresses are not stored.</p></div></div><div class="analytics-grid"><div>'+breakdown('Devices',a.devices,'device')+'</div><div>'+breakdown('Browsers',a.browsers,'browser')+'</div></div></section>'}
+function breakdown(title,rows,key){if(!rows||!rows.length)return '<p class="muted">No visit data yet.</p>';return '<h3 style="font-size:13px">'+title+'</h3><div class="bar-list">'+rows.map(function(r){return '<div class="bar-row"><span>'+esc(r[key])+'</span><span class="bar"><i style="width:'+Math.min(100,r.percent||0)+'%"></i></span><b>'+r.count+'</b></div>'}).join('')+'</div>'}
+function adminView(){return '<section class="panel"><div class="panel-head"><div><h2>Create client account</h2><p>Only the site owner can create accounts. Share the username and password directly with each client.</p></div><span class="badge">OWNER ONLY</span></div><form id="clientForm" class="form-grid"><label class="field">Username<input name="username" required minlength="3" maxlength="64" pattern="[A-Za-z0-9._-]{3,64}" placeholder="client-name"></label><label class="field">Password<input name="password" type="password" required minlength="12" maxlength="128" placeholder="At least 12 characters"></label><div class="form-row span2"><span class="muted">Give clients their credentials privately.</span><button class="btn" type="submit">Create client account</button></div></form><div id="clientResult"></div></section><section class="panel"><div class="panel-head"><div><h2>Ad placement and redirect settings</h2><p>Ad code is isolated in a sandboxed frame. No ad clicks are required to continue.</p></div><span class="badge">ADMIN ONLY</span></div><form id="adminForm" class="admin-form"><label class="check"><input type="checkbox" name="enabled" id="adsEnabled"><span><b>Enable the configured placement</b><small>Only links with monetization enabled can show this placement.</small></span></label><label class="field">Countdown seconds <small>0–60</small><input name="countdown" type="number" min="0" max="60" value="0"></label><label class="field">Ad placement HTML <small>Only site administrators can edit this</small><textarea name="html" maxlength="20000" placeholder="Paste a network-approved placement snippet"></textarea></label><button class="btn" id="saveAdmin">Save settings</button></form><div class="auth-footer">LinkMint does not verify ad-network approval, impressions, clicks, or earnings. Earnings remain unavailable until a genuine reporting integration is configured.</div></section>'}
+async function wireActions(){var cf=document.getElementById('createForm');if(cf){var fi=document.getElementById('imageFile');fi.onchange=function(){var f=fi.files&&fi.files[0],box=document.getElementById('imagePreview');if(!f){box.classList.add('hidden');return}if(f.size>5*1024*1024||['image/jpeg','image/png','image/webp'].indexOf(f.type)<0){notify('Choose a JPEG, PNG, or WEBP image no larger than 5 MB.');fi.value='';box.classList.add('hidden');return}box.innerHTML='<img alt="preview" src="'+URL.createObjectURL(f)+'"><span>'+esc(f.name)+'</span>';box.classList.remove('hidden')};cf.onsubmit=async function(e){e.preventDefault();var b=document.getElementById('createBtn'),fd=new FormData(cf),imageKey=null;b.disabled=true;try{if(fi.files&&fi.files[0]){var form=new FormData();form.append('image',fi.files[0]);var up=await fetch('/api/image',{method:'POST',credentials:'same-origin',body:form});var ud=await up.json();if(!up.ok)throw new Error(ud.error||'Image upload failed');imageKey=ud.imageKey}var payload={destination:fd.get('destination'),code:fd.get('code'),title:fd.get('title'),description:fd.get('description'),monetize:fd.get('monetize')==='on',expiresAt:fd.get('expiresAt')||null,clickLimit:fd.get('clickLimit')||null,imageKey:imageKey};var out=await api('/api/links',{method:'POST',body:JSON.stringify(payload)});document.getElementById('createResult').innerHTML='<div class="result"><span>✓</span><div class="grow"><b>Your link is ready</b><br><a href="/'+encodeURIComponent(out.link.code)+'" target="_blank" rel="noopener">'+esc(location.origin+'/'+out.link.code)+'</a></div><button class="btn secondary small" data-copy="'+esc(out.link.code)+'">Copy</button></div>';cf.reset();await loadLinks();state.page='Overview';render();notify('Short link created')}catch(err){notify(err.message)}finally{b.disabled=false}}}
+var search=document.getElementById('search');if(search)search.oninput=function(){state.search=search.value;document.getElementById('linkRows').innerHTML=linksTable(filterLinks());wireActions()};
+root.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(short(b.dataset.copy));notify('Short link copied')}catch(e){notify(short(b.dataset.copy))}}});
+root.querySelectorAll('[data-toggle]').forEach(function(b){b.onclick=async function(){var l=state.links.find(function(x){return x.id===b.dataset.toggle});try{await api('/api/links/'+encodeURIComponent(l.id),{method:'PATCH',body:JSON.stringify({enabled:!l.enabled})});await loadLinks();render()}catch(e){notify(e.message)}}});
+root.querySelectorAll('[data-delete]').forEach(function(b){b.onclick=async function(){if(!confirm('Delete this short link and its analytics? This cannot be undone.'))return;try{await api('/api/links/'+encodeURIComponent(b.dataset.delete),{method:'DELETE',body:'{}'});await loadLinks();render();notify('Link deleted')}catch(e){notify(e.message)}}});
+root.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){var l=state.links.find(function(x){return x.id===b.dataset.edit});editModal(l)}});
+var cf=document.getElementById('clientForm');if(cf){cf.onsubmit=async function(e){e.preventDefault();var f=new FormData(cf);try{var r=await api('/api/admin/clients',{method:'POST',body:JSON.stringify({username:f.get('username'),password:f.get('password')})});document.getElementById('clientResult').innerHTML='<div class="result"><b>Account created</b><span class="grow">Username: '+esc(r.username)+'</span></div>';cf.reset();notify('Client account created. Share credentials privately.')}catch(er){notify(er.message)}}}var af=document.getElementById('adminForm');if(af){try{var s=(await api('/api/admin/settings')).settings;af.elements.enabled.checked=!!s.enabled;af.elements.countdown.value=s.countdownSeconds;af.elements.html.value=s.placementHtml||''}catch(e){notify(e.message)}af.onsubmit=async function(e){e.preventDefault();var b=document.getElementById('saveAdmin');b.disabled=true;try{await api('/api/admin/settings',{method:'POST',body:JSON.stringify({enabled:af.elements.enabled.checked,countdownSeconds:Number(af.elements.countdown.value),placementHtml:af.elements.html.value})});notify('Admin settings saved')}catch(er){notify(er.message)}finally{b.disabled=false}}}
+}
+function editModal(l){var box=document.createElement('div');box.className='modal';box.innerHTML='<section class="modal-card"><div class="modal-head"><h2 style="margin:0">Edit short link</h2><button type="button" id="closeEdit">×</button></div><form id="editForm"><label class="field">Destination URL<input name="destination" type="url" maxlength="2048" required value="'+esc(l.destination)+'"></label><label class="field">Custom alias<input name="code" maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" required value="'+esc(l.code)+'"></label><label class="field">Social title<input name="title" maxlength="200" value="'+esc(l.title)+'"></label><label class="field">Description<textarea name="description" maxlength="500">'+esc(l.description)+'</textarea></label><label class="field">Expiry date<input name="expiresAt" type="datetime-local" value="'+(l.expiresAt?new Date(l.expiresAt).toISOString().slice(0,16):'')+'"></label><label class="field">Click limit<input name="clickLimit" type="number" min="1" value="'+(l.clickLimit||'')+'"></label><label class="check"><input name="monetize" type="checkbox" '+(l.monetize?'checked':'')+'><span><b>Transparent interstitial</b><small>Show the site ad placement when configured.</small></span></label><div class="modal-actions"><button class="btn secondary" type="button" id="cancelEdit">Cancel</button><button class="btn" type="submit">Save changes</button></div></form></section>';document.body.appendChild(box);function close(){box.remove()}box.querySelector('#closeEdit').onclick=close;box.querySelector('#cancelEdit').onclick=close;box.onclick=function(e){if(e.target===box)close()};box.querySelector('#editForm').onsubmit=async function(e){e.preventDefault();var f=new FormData(e.currentTarget);try{await api('/api/links/'+encodeURIComponent(l.id),{method:'PATCH',body:JSON.stringify({destination:f.get('destination'),code:f.get('code'),title:f.get('title'),description:f.get('description'),expiresAt:f.get('expiresAt')||null,clickLimit:f.get('clickLimit')||null,monetize:f.get('monetize')==='on'})});close();await loadLinks();render();notify('Link updated')}catch(er){notify(er.message)}}}
+async function loadAnalytics(){try{state.analytics=await api('/api/analytics');render()}catch(e){notify(e.message)}}
+if(location.pathname==='/privacy'||location.pathname==='/terms'){root.innerHTML='<div class="content legal"><a class="brand" href="/"><span class="brand-mark">↗</span>linkmint</a><h1>'+(location.pathname==='/privacy'?'Privacy policy':'Terms of use')+'</h1><p>LinkMint stores account email addresses, salted password hashes, link destinations, optional social-preview details and uploaded preview images so the service can operate. Short links and metadata are public to anyone who has the URL. LinkMint records continuation events, timestamp, coarse device/browser family and referrer host. Raw IP addresses are not stored; a daily rotating keyed pseudonym is used for deduplication. Recognized preview crawlers do not count as visits.</p><p>Use only destinations and advertising placements you are authorized to share. LinkMint does not endorse destinations, verify ad-network policy compliance, or report earnings unless a genuine reporting integration is configured. Account emails are not verified by the current signup flow. Do not submit sensitive data in URLs or descriptions.</p><p>For account or data deletion, contact the site owner. These starter terms/privacy notes should be reviewed and adapted by the service owner before commercial use.</p><a class="btn secondary" href="/">Return to LinkMint</a></div>';return}
+load();
+})();
+</script></body></html>`;
+
+function b64url(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function fromB64url(str) {
+  const raw = atob(str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+function hex(bytes) { return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join(""); }
+function unhex(str) { return Uint8Array.from(str.match(/.{2}/g) || [], x => parseInt(x, 16)); }
+function equalText(a, b) {
+  const aa = encoder.encode(String(a || "")); const bb = encoder.encode(String(b || ""));
+  let diff = aa.length ^ bb.length; const n = Math.max(aa.length, bb.length);
+  for (let i = 0; i < n; i++) diff |= (aa[i] || 0) ^ (bb[i] || 0);
+  return diff === 0;
+}
+async function hmac(keyText, value) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(keyText), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value)));
+}
+async function passHash(password, saltHex) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: unhex(saltHex), iterations: 150000, hash: "SHA-256" }, key, 256);
+  return hex(new Uint8Array(bits));
+}
+async function createSession(user, env) {
+  const payload = b64url(encoder.encode(JSON.stringify({ id: user.id, email: user.email, role: user.role, exp: Math.floor(Date.now() / 1000) + 604800 })));
+  const signature = b64url(await hmac(env.SESSION_SECRET, payload));
+  return payload + "." + signature;
+}
+async function session(request, env) {
+  const cookies = request.headers.get("Cookie") || "";
+  const token = cookies.split(";").map(x => x.trim()).find(x => x.startsWith("lm_session="))?.slice(11);
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  try {
+    const expected = b64url(await hmac(env.SESSION_SECRET, parts[0]));
+    if (!equalText(expected, parts[1])) return null;
+    const data = JSON.parse(new TextDecoder().decode(fromB64url(parts[0])));
+    if (!data.id || !data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
+    return { id: data.id, email: data.email, role: data.role };
+  } catch (_) { return null; }
+}
+function cookieHeader(token, clear = false) {
+  return "lm_session=" + (clear ? "" : token) + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" + (clear ? "0" : "604800");
+}
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers } });
+}
+function page(html, status = 200, headers = {}) {
+  return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'", ...headers } });
+}
+function err(message, status = 400) { return json({ error: message }, status); }
+async function readJson(request, max = 100000) {
+  if (Number(request.headers.get("Content-Length") || 0) > max) throw new Error("Request is too large.");
+  try { return await request.json(); } catch (_) { throw new Error("Invalid JSON request."); }
+}
+function sameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  return !origin || origin === new URL(request.url).origin;
+}
+function validDestination(value) {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try { const u = new URL(value); if (!["http:", "https:"].includes(u.protocol) || u.username || u.password) return null; return u.toString(); } catch (_) { return null; }
+}
+function usable(link) {
+  return !!link && Number(link.enabled) === 1 && (!link.expires_at || Number(link.expires_at) > Date.now()) && (link.click_limit == null || Number(link.clicks) < Number(link.click_limit));
+}
+function codeOk(code) { return typeof code === "string" && /^[A-Za-z0-9_-]{3,32}$/.test(code); }
+function getCode(request) { const p = new URL(request.url).pathname.split("/").filter(Boolean); return p[0] || ""; }
+function deviceOf(ua) { return /mobile|android|iphone|ipad/i.test(ua) ? "mobile" : "desktop"; }
+function browserOf(ua) { if (/edg\//i.test(ua)) return "Edge"; if (/firefox\//i.test(ua)) return "Firefox"; if (/chrome\//i.test(ua)) return "Chrome"; if (/safari\//i.test(ua)) return "Safari"; return "Other"; }
+function escapeHtml(value) { return String(value || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+function noLink() { return page("<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Link unavailable — LinkMint</title><style>body{font:16px system-ui;background:#f5f7f6;color:#183126;display:grid;place-items:center;min-height:100vh;margin:0}.card{background:white;border:1px solid #e3ebe6;border-radius:18px;padding:32px;max-width:540px;margin:20px}a{color:#167a54}</style></head><body><main class=card><h1>This link is unavailable</h1><p>It may have expired, reached its limit, or been disabled.</p><a href='/'>Go to LinkMint</a></main></body></html>", 404, { "X-Robots-Tag": "noindex" }); }
+function validImage(bytes, type) {
+  if (type === "image/jpeg") return bytes.length > 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+  if (type === "image/png") return bytes.length > 8 && bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10;
+  if (type === "image/webp") return bytes.length > 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  return false;
+}
+async function requireUser(request, env) { const user = await session(request, env); return user; }
+async function getLink(env, code) {
+  return env.DB.prepare("SELECT l.*,u.email AS owner_email FROM short_links l JOIN users u ON u.id=l.owner_id WHERE l.code=? COLLATE NOCASE LIMIT 1").bind(code).first();
+}
+async function updateOwnerImage(env, userId, key) {
+  if (key == null || key === "") return null;
+  if (typeof key !== "string" || !/^[a-f0-9-]{36}$/.test(key)) return false;
+  const r = await env.MEDIA.getWithMetadata("img/" + key, "arrayBuffer");
+  if (!r || !r.metadata || String(r.metadata.ownerId) !== String(userId)) return false;
+  return key;
+}
+async function apiRoutes(request, env, ctx, url) {
+  const path = url.pathname;
+  const method = request.method.toUpperCase();
+  if (method === "GET" && path === "/api/health") return json({ ok: true, service: "linkmint", database: "cloudflare-d1", storage: "cloudflare-kv" });
+  if (method !== "GET" && !sameOrigin(request)) return err("Cross-origin request rejected.", 403);
+  if (method === "POST" && path === "/api/signup") {
+    let body; try { body = await readJson(request, 20000); } catch (e) { return err(e.message); }
+    const email = String(body.email || "").trim().toLowerCase(); const password = String(body.password || "");
+    if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Enter a valid email address.");
+    if (password.length < 12 || password.length > 128) return err("Use a password between 12 and 128 characters.");
+    if (!env.OWNER_EMAIL || email !== env.OWNER_EMAIL.toLowerCase()) return err("Client signup is closed. Only the site owner can create client accounts.", 403);
+    const admin = await env.DB.prepare("SELECT id FROM users WHERE role='admin' LIMIT 1").first();
+    if (admin) return err("Owner setup is already complete. Ask the site owner to create your client account.", 403);
+    if (!env.ADMIN_SETUP_CODE || !equalText(String(body.adminCode || ""), env.ADMIN_SETUP_CODE)) return err("The one-time owner setup code is required.", 403);
+    const role = "admin";
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16))); const hash = await passHash(password, salt); const now = Date.now();
+    try {
+      const ins = await env.DB.prepare("INSERT INTO users(email,salt,password_hash,role,created_at) VALUES(?,?,?,?,?)").bind(email, salt, hash, role, now).run();
+      const user = { id: ins.meta.last_row_id, email, role };
+      return json({ user }, 201, { "Set-Cookie": cookieHeader(await createSession(user, env)) });
+    } catch (_) { return err("An account with this email already exists.", 409); }
+  }
+  if (method === "POST" && path === "/api/login") {
+    let body; try { body = await readJson(request, 20000); } catch (e) { return err(e.message); }
+    const email = String(body.email || "").trim().toLowerCase(); const password = String(body.password || "");
+    if (email.length > 320 || password.length > 128) return err("Email or password is not valid.", 400);
+    const user = await env.DB.prepare("SELECT id,email,role,salt,password_hash FROM users WHERE email=? COLLATE NOCASE LIMIT 1").bind(email).first();
+    if (!user || !equalText(await passHash(password, user.salt), user.password_hash)) return err("Email or password is incorrect.", 401);
+    const safe = { id: user.id, email: user.email, role: user.role };
+    return json({ user: safe }, 200, { "Set-Cookie": cookieHeader(await createSession(safe, env)) });
+  }
+  if (method === "POST" && path === "/api/logout") return json({ ok: true }, 200, { "Set-Cookie": cookieHeader("", true) });
+  if (method === "GET" && path === "/api/qr") {
+    const code = url.searchParams.get("code") || "";
+    if (!codeOk(code)) return err("Invalid short code.");
+    const link = await getLink(env, code);
+    if (!usable(link)) return err("Link is unavailable.", 404);
+    const svg = await QRCode.toString((env.APP_ORIGIN || APP_ORIGIN) + "/" + encodeURIComponent(link.code), { type: "svg", margin: 1, width: 240 });
+    return new Response(svg, { headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" } });
+  }
+  const adMatch = path.match(/^\/api\/ad\/([A-Za-z0-9_-]{3,32})$/);
+  if (method === "GET" && adMatch) {
+    const link = await getLink(env, adMatch[1]);
+    if (!usable(link) || !link.monetize) return new Response(null, { status: 404 });
+    const settings = await env.DB.prepare("SELECT enabled,placement_html FROM ad_settings WHERE id=1").first();
+    if (!settings?.enabled || !String(settings.placement_html || "").trim()) return new Response(null, { status: 404 });
+    const adDocument = "<!doctype html><html><head><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content=width=device-width,initial-scale=1></head><body style='margin:0;min-height:100vh;display:grid;place-items:center;background:#fff'>" + settings.placement_html + "</body></html>";
+    return new Response(adDocument, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "sandbox allow-scripts allow-popups; default-src https: data:; script-src 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; img-src https: data:; frame-src https:; connect-src https:", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
+  }
+  const user = await requireUser(request, env);
+  if (method === "GET" && path === "/api/me") return user ? json({ user }) : err("Please sign in.", 401);
+  if (!user) return err("Please sign in.", 401);
+  if (method === "POST" && path === "/api/admin/clients") {
+    if (user.role !== "admin") return err("Administrator access is required.", 403);
+    let b; try { b = await readJson(request, 20000); } catch (e) { return err(e.message); }
+    const username = String(b.username || "").trim().toLowerCase(); const password = String(b.password || "");
+    if (!/^[a-z0-9._-]{3,64}$/.test(username)) return err("Username must be 3–64 letters, numbers, dots, hyphens, or underscores.");
+    if (password.length < 12 || password.length > 128) return err("Use a password between 12 and 128 characters.");
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16))); const hash = await passHash(password, salt);
+    try { await env.DB.prepare("INSERT INTO users(email,salt,password_hash,role,created_at) VALUES(?,?,?,'user',?)").bind(username, salt, hash, Date.now()).run(); }
+    catch (_) { return err("That username is already in use.", 409); }
+    return json({ ok: true, username });
+  }
+  if (method === "GET" && path === "/api/links") {
+    const r = await env.DB.prepare("SELECT id,code,destination,title,description,image_key,enabled,monetize,expires_at AS expiresAt,click_limit AS clickLimit,clicks,created_at AS createdAt FROM short_links WHERE owner_id=? ORDER BY created_at DESC LIMIT 500").bind(user.id).all();
+    return json({ links: (r.results || []).map(l => ({ ...l, enabled: !!l.enabled, monetize: !!l.monetize, imageUrl: l.image_key ? "/media/" + l.image_key : null })) });
+  }
+  if (method === "POST" && path === "/api/image") {
+    let form; try { form = await request.formData(); } catch (_) { return err("Choose an image file."); }
+    const file = form.get("image");
+    if (!file || typeof file.arrayBuffer !== "function") return err("Choose an image file.");
+    if (file.size > 5 * 1024 * 1024) return err("Image must be no larger than 5 MB.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return err("Only JPEG, PNG, and WEBP images are accepted.");
+    const bytes = new Uint8Array(await file.arrayBuffer()); if (!validImage(bytes, file.type)) return err("Image contents do not match the declared file type.");
+    const key = crypto.randomUUID();
+    await env.MEDIA.put("img/" + key, bytes, { metadata: { ownerId: String(user.id) }, httpMetadata: { contentType: file.type, cacheControl: "public, max-age=31536000, immutable" } });
+    return json({ imageKey: key, imageUrl: "/media/" + key }, 201);
+  }
+  if (method === "POST" && path === "/api/links") {
+    let b; try { b = await readJson(request, 30000); } catch (e) { return err(e.message); }
+    const destination = validDestination(b.destination); if (!destination) return err("Use a valid HTTP or HTTPS destination URL without embedded credentials.");
+    let code = String(b.code || "").trim(); if (!code) code = Array.from(crypto.getRandomValues(new Uint8Array(7)), x => "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"[x % 62]).join("");
+    if (!codeOk(code)) return err("Alias must use 3–32 letters, numbers, hyphens, or underscores.");
+    const title = String(b.title || new URL(destination).hostname).trim().slice(0, 200) || new URL(destination).hostname;
+    const description = String(b.description || "").trim().slice(0, 500);
+    const expiresAt = b.expiresAt ? new Date(b.expiresAt).getTime() : null;
+    if (b.expiresAt && (!Number.isFinite(expiresAt) || expiresAt <= Date.now())) return err("Expiry must be a future date and time.");
+    const clickLimit = b.clickLimit == null || b.clickLimit === "" ? null : Number(b.clickLimit);
+    if (clickLimit != null && (!Number.isInteger(clickLimit) || clickLimit < 1 || clickLimit > 1000000000)) return err("Click limit must be a positive whole number.");
+    const imageKey = await updateOwnerImage(env, user.id, b.imageKey); if (imageKey === false) return err("Preview image does not belong to this account.", 403);
+    const id = crypto.randomUUID(), now = Date.now();
+    try {
+      await env.DB.prepare("INSERT INTO short_links(id,owner_id,code,destination,title,description,image_key,enabled,monetize,expires_at,click_limit,clicks,created_at,updated_at) VALUES(?,?,?,?,?,?,?,1,?,?,?,?,?,?)").bind(id, user.id, code, destination, title, description, imageKey, b.monetize === false ? 0 : 1, expiresAt, clickLimit, 0, now, now).run();
+    } catch (_) { return err("That short alias is already in use. Choose another one.", 409); }
+    const link = await env.DB.prepare("SELECT id,code,destination,title,description,image_key,enabled,monetize,expires_at AS expiresAt,click_limit AS clickLimit,clicks,created_at AS createdAt FROM short_links WHERE id=?").bind(id).first();
+    return json({ link: { ...link, enabled: !!link.enabled, monetize: !!link.monetize, imageUrl: link.image_key ? "/media/" + link.image_key : null } }, 201);
+  }
+  const linkMatch = path.match(/^\/api\/links\/([a-f0-9-]{36})$/i);
+  if (linkMatch && method === "PATCH") {
+    let b; try { b = await readJson(request, 30000); } catch (e) { return err(e.message); }
+    const link = await env.DB.prepare("SELECT * FROM short_links WHERE id=? AND owner_id=?").bind(linkMatch[1], user.id).first(); if (!link) return err("Link not found.", 404);
+    const fields = []; const values = [];
+    if (b.destination !== undefined) { const d = validDestination(b.destination); if (!d) return err("Use a valid HTTP or HTTPS destination URL without embedded credentials."); fields.push("destination=?"); values.push(d); }
+    if (b.code !== undefined) { const c = String(b.code).trim(); if (!codeOk(c)) return err("Alias must use 3–32 letters, numbers, hyphens, or underscores."); fields.push("code=?"); values.push(c); }
+    if (b.title !== undefined) fields.push("title=?"), values.push(String(b.title).trim().slice(0, 200) || "Link");
+    if (b.description !== undefined) fields.push("description=?"), values.push(String(b.description).trim().slice(0, 500));
+    if (b.enabled !== undefined) fields.push("enabled=?"), values.push(b.enabled ? 1 : 0);
+    if (b.monetize !== undefined) fields.push("monetize=?"), values.push(b.monetize ? 1 : 0);
+    if (b.expiresAt !== undefined) { const x = b.expiresAt ? new Date(b.expiresAt).getTime() : null; if (b.expiresAt && (!Number.isFinite(x) || x <= Date.now())) return err("Expiry must be a future date and time."); fields.push("expires_at=?"); values.push(x); }
+    if (b.clickLimit !== undefined) { const n = b.clickLimit == null || b.clickLimit === "" ? null : Number(b.clickLimit); if (n != null && (!Number.isInteger(n) || n < 1 || n > 1000000000)) return err("Click limit must be a positive whole number."); fields.push("click_limit=?"); values.push(n); }
+    if (b.imageKey !== undefined) { const imageKey = await updateOwnerImage(env, user.id, b.imageKey); if (imageKey === false) return err("Preview image does not belong to this account.", 403); fields.push("image_key=?"); values.push(imageKey); }
+    if (!fields.length) return err("No changes supplied."); fields.push("updated_at=?"); values.push(Date.now()); values.push(link.id, user.id);
+    try { await env.DB.prepare("UPDATE short_links SET " + fields.join(",") + " WHERE id=? AND owner_id=?").bind(...values).run(); }
+    catch (_) { return err("That alias is already in use.", 409); }
+    return json({ ok: true });
+  }
+  if (linkMatch && method === "DELETE") {
+    const existing = await env.DB.prepare("SELECT image_key FROM short_links WHERE id=? AND owner_id=?").bind(linkMatch[1], user.id).first();
+    if (!existing) return err("Link not found.", 404);
+    await env.DB.prepare("DELETE FROM short_links WHERE id=? AND owner_id=?").bind(linkMatch[1], user.id).run();
+    if (existing.image_key) ctx.waitUntil(env.MEDIA.delete("img/" + existing.image_key));
+    return json({ ok: true });
+  }
+  if (method === "GET" && path === "/api/analytics") {
+    const [total, recent, days, devices, browsers, top] = await Promise.all([
+      env.DB.prepare("SELECT COUNT(*) AS n FROM click_events e JOIN short_links l ON l.id=e.link_id WHERE l.owner_id=?").bind(user.id).first(),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM click_events e JOIN short_links l ON l.id=e.link_id WHERE l.owner_id=? AND e.created_at>=?").bind(user.id, Date.now() - 30 * 86400000).first(),
+      env.DB.prepare("SELECT strftime('%Y-%m-%d',e.created_at/1000,'unixepoch') AS day,COUNT(*) AS count FROM click_events e JOIN short_links l ON l.id=e.link_id WHERE l.owner_id=? AND e.created_at>=? GROUP BY day ORDER BY day").bind(user.id, Date.now() - 14 * 86400000).all(),
+      env.DB.prepare("SELECT e.device,COUNT(*) AS count FROM click_events e JOIN short_links l ON l.id=e.link_id WHERE l.owner_id=? GROUP BY e.device ORDER BY count DESC").bind(user.id).all(),
+      env.DB.prepare("SELECT e.browser,COUNT(*) AS count FROM click_events e JOIN short_links l ON l.id=e.link_id WHERE l.owner_id=? GROUP BY e.browser ORDER BY count DESC").bind(user.id).all(),
+      env.DB.prepare("SELECT l.id,l.code,l.title,l.destination,l.clicks,l.enabled,l.monetize,l.expires_at AS expiresAt,l.click_limit AS clickLimit,COUNT(e.id) AS visits FROM short_links l LEFT JOIN click_events e ON e.link_id=l.id WHERE l.owner_id=? GROUP BY l.id ORDER BY visits DESC LIMIT 10").bind(user.id).all()
+    ]);
+    const pct = rows => { const max = Math.max(1, ...(rows.results || []).map(r => Number(r.count))); return (rows.results || []).map(r => ({ ...r, percent: Math.round(Number(r.count) * 100 / max) })); };
+    const dayMap = new Map((days.results || []).map(x => [x.day, Number(x.count)])); const daily = [];
+    for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000); const key = d.toISOString().slice(0, 10); daily.push({ day: key.slice(5), count: dayMap.get(key) || 0 }); }
+    return json({ total: Number(total?.n || 0), recent: Number(recent?.n || 0), days: daily, devices: pct(devices), browsers: pct(browsers), topLinks: top.results || [] });
+  }
+  if (path === "/api/admin/settings" && (method === "GET" || method === "POST")) {
+    if (user.role !== "admin") return err("Administrator access is required.", 403);
+    if (method === "GET") { const s = await env.DB.prepare("SELECT enabled,countdown_seconds AS countdownSeconds,placement_html AS placementHtml FROM ad_settings WHERE id=1").first(); return json({ settings: { ...s, enabled: !!s.enabled } }); }
+    let b; try { b = await readJson(request, 30000); } catch (e) { return err(e.message); }
+    const sec = Number(b.countdownSeconds); const html = String(b.placementHtml || "");
+    if (!Number.isInteger(sec) || sec < 0 || sec > 60) return err("Countdown must be between 0 and 60 seconds.");
+    if (html.length > 20000) return err("Placement HTML must be 20,000 characters or fewer.");
+    await env.DB.prepare("UPDATE ad_settings SET enabled=?,countdown_seconds=?,placement_html=?,updated_at=? WHERE id=1").bind(b.enabled ? 1 : 0, sec, html, Date.now()).run();
+    return json({ ok: true });
+  }
+  return err("API route not found.", 404);
+}
+
+async function shortLinkPage(request, env, link) {
+  const ua = request.headers.get("User-Agent") || ""; const url = new URL(request.url); const origin = env.APP_ORIGIN || APP_ORIGIN;
+  if (!usable(link)) return noLink();
+  const title = escapeHtml(link.title); const targetHost = escapeHtml(new URL(link.destination).hostname);
+  const description = escapeHtml(link.description || "This short link redirects to " + targetHost + ".");
+  const canonical = origin + "/" + encodeURIComponent(link.code); const image = link.image_key ? origin + "/media/" + encodeURIComponent(link.image_key) : "";
+  const ogImage = image ? '<meta property="og:image" content="' + escapeHtml(image) + '"><meta name="twitter:image" content="' + escapeHtml(image) + '">' : "";
+  const meta = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><meta name="description" content="' + description + '"><link rel="canonical" href="' + canonical + '"><meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="' + canonical + '"><meta property="og:type" content="website">' + ogImage + '<meta name="twitter:card" content="' + (image ? "summary_large_image" : "summary") + '"><meta name="twitter:title" content="' + title + '"><meta name="twitter:description" content="' + description + '"><meta name="robots" content="noindex,nofollow">';
+  if (BOT_RE.test(ua)) return page('<!doctype html><html lang="en"><head>' + meta + '</head><body><main><h1>' + title + '</h1><p>' + description + '</p><p>Redirect link. Destination: <a href="' + escapeHtml(link.destination) + '">' + targetHost + '</a></p></main></body></html>', 200, { "Cache-Control": "public, max-age=60, stale-while-revalidate=300", "X-Robots-Tag": "noindex" });
+  let settings = null;
+  if (link.monetize) settings = await env.DB.prepare("SELECT enabled,countdown_seconds AS countdownSeconds,placement_html AS placementHtml FROM ad_settings WHERE id=1").first();
+  const hasAd = !!settings?.enabled && !!String(settings?.placementHtml || "").trim(); const seconds = hasAd ? Number(settings.countdownSeconds) : 0;
+  const ad = hasAd ? '<iframe title="Advertisement" src="/api/ad/' + encodeURIComponent(link.code) + '" sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer" style="display:block;width:100%;min-height:150px;border:1px solid #e6ebe8;border-radius:10px;background:#fff;margin:14px 0"></iframe>' : "";
+  const disclosure = hasAd ? "This link is supported by advertising. You do not need to click any advertisement to continue." : link.monetize ? "No ad placement is configured, so no ad is shown. Continue when ready." : "This link redirects to the destination shown below.";
+  const html = '<!doctype html><html lang="en"><head>' + meta + '<style>body{margin:0;background:#f5f7f6;color:#17231f;font:16px system-ui,-apple-system,sans-serif}.wrap{max-width:680px;margin:8vh auto;padding:24px}.card{background:white;border:1px solid #e0e9e4;border-radius:22px;padding:32px;box-shadow:0 16px 48px #183a2910}.brand{color:#13865d;font-weight:800;font-size:18px}h1{font-size:32px;letter-spacing:-1px;margin:28px 0 8px}.disclosure{background:#eff8f3;padding:16px;border-radius:12px;margin:22px 0}.dest{overflow-wrap:anywhere;color:#49665a}.button{display:inline-block;background:#13865d;color:white;border:0;border-radius:12px;padding:14px 22px;font-weight:700;cursor:pointer}.fine{color:#697b73;font-size:13px}@media(max-width:600px){.wrap{margin:3vh auto;padding:14px}.card{padding:23px}}</style></head><body><main class="wrap"><section class="card"><div class="brand">↗ LinkMint</div><h1>One quick step to your link</h1><p>' + description + '</p><div class="disclosure"><strong>' + (hasAd ? "Advertisement-supported redirect" : "Redirect information") + '</strong><p class="dest">Destination: ' + targetHost + '</p><p>' + disclosure + '</p></div>' + ad + (seconds ? '<p id="timer">Continue available in ' + seconds + ' seconds.</p>' : '') + '<form method="post" action="/go/' + encodeURIComponent(link.code) + '"><button class="button" id="continue" ' + (seconds ? "disabled" : "") + '>Continue to destination</button></form><p class="fine">You will be sent to the destination shown above. LinkMint does not ask you to click ads.</p></section></main><script>(()=>{let n=' + seconds + ';const b=document.getElementById("continue"),t=document.getElementById("timer");if(n&&b&&t){const id=setInterval(()=>{n--;t.textContent=n>0?"Continue available in "+n+" seconds.":"You can continue now.";if(n<=0){b.disabled=false;clearInterval(id)}},1000)}})()</script></body></html>';
+  return page(html, 200, { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'" });
+}
+async function continueLink(request, env, ctx, code) {
+  const link = await getLink(env, code); if (!usable(link)) return new Response("This link is unavailable or expired.", { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  const ua = request.headers.get("User-Agent") || ""; if (BOT_RE.test(ua)) return new Response("Redirect is available to people using this link.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown"; const minute = Math.floor(Date.now() / 60000); const rateKey = "rate/" + hex(await hmac(env.SESSION_SECRET, ip + "|" + minute));
+  const old = Number(await env.MEDIA.get(rateKey) || 0); if (old >= 30) return new Response("Too many continue requests. Try again shortly.", { status: 429, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
+  ctx.waitUntil(env.MEDIA.put(rateKey, String(old + 1), { expirationTtl: 120 }));
+  const day = new Date().toISOString().slice(0, 10); const visitHash = hex(await hmac(env.SESSION_SECRET, day + "|" + ip + "|" + ua.slice(0, 240))); const bucket = Math.floor(Date.now() / 900000);
+  const prior = await env.DB.prepare("SELECT id FROM click_events WHERE link_id=? AND visitor_hash=? AND window_bucket=? LIMIT 1").bind(link.id, visitHash, bucket).first();
+  if (!prior) {
+    const up = await env.DB.prepare("UPDATE short_links SET clicks=clicks+1,updated_at=? WHERE id=? AND enabled=1 AND (expires_at IS NULL OR expires_at>?) AND (click_limit IS NULL OR clicks<click_limit)").bind(Date.now(), link.id, Date.now()).run();
+    if (!up.meta || Number(up.meta.changes) < 1) return new Response("This link has reached its limit or is no longer available.", { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    let referrer = null; try { const r = request.headers.get("Referer"); referrer = r ? new URL(r).hostname.slice(0, 200) : null; } catch (_) {}
+    await env.DB.prepare("INSERT OR IGNORE INTO click_events(link_id,visitor_hash,window_bucket,device,browser,referrer,country,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(link.id, visitHash, bucket, deviceOf(ua), browserOf(ua), referrer, request.cf?.country || null, Date.now()).run();
+  }
+  return Response.redirect(link.destination, 303);
+}
+async function getImage(request, env, key) {
+  if (!/^[a-f0-9-]{36}$/.test(key)) return new Response("Not found", { status: 404 });
+  const obj = await env.MEDIA.get("img/" + key); if (!obj) return new Response("Not found", { status: 404 });
+  const headers = new Headers({ "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=31536000, immutable", "Cross-Origin-Resource-Policy": "same-origin" }); obj.writeHttpMetadata(headers); return new Response(obj.body, { headers });
+}
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url); const path = url.pathname;
+    try {
+      if (path === "/api/health") return json({ ok: true, service: "linkmint", database: "cloudflare-d1", storage: "cloudflare-kv" });
+      if (path.startsWith("/api/")) return await apiRoutes(request, env, ctx, url);
+      const media = path.match(/^\/media\/([a-f0-9-]{36})$/i); if (media && request.method === "GET") return await getImage(request, env, media[1]);
+      const go = path.match(/^\/go\/([A-Za-z0-9_-]{3,32})$/); if (go && request.method === "POST") return await continueLink(request, env, ctx, go[1]);
+      if (path === "/" && request.method === "GET") return page(APP_HTML);
+      if (path === "/privacy" && request.method === "GET") return page(APP_HTML);
+      if (path === "/terms" && request.method === "GET") return page(APP_HTML);
+      if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
+      if (path === "/favicon.ico") return new Response(null, { status: 204 });
+      if (request.method === "GET") {
+        const code = decodeURIComponent(path.slice(1));
+        if (!codeOk(code) || RESERVED.has(code.toLowerCase())) return noLink();
+        const link = await getLink(env, code); if (!usable(link)) return noLink(); return await shortLinkPage(request, env, link);
+      }
+      return new Response("Method not allowed", { status: 405, headers: { Allow: "GET,POST,PATCH,DELETE,OPTIONS" } });
+    } catch (error) {
+      console.error("LinkMint request failed", error);
+      if (path.startsWith("/api/")) return err("The service is temporarily unavailable.", 503);
+      return new Response("The service is temporarily unavailable.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+  }
+};

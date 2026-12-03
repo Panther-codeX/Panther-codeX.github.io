@@ -1,0 +1,14 @@
+name = "linkmint-ogmail-prod"
+main = "worker.bundle.js"
+compatibility_date = "2026-12-03"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "linkmint-prod"
+database_id = "9f03c0c2-6510-4fdb-bd6a-02d9cc74fdf1"
+
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "c0af4fb458c9463a8791bb6af93c6d25"
