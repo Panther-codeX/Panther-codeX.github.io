@@ -95,7 +95,8 @@ async function session(request, env) {
     if (!equalText(expected, parts[1])) return null;
     const data = JSON.parse(new TextDecoder().decode(fromB64url(parts[0])));
     if (!data.id || !data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
-    return { id: data.id, email: data.email, role: data.role };
+    const user = await env.DB.prepare("SELECT id,email,role FROM users WHERE id=? LIMIT 1").bind(data.id).first();
+    return user ? { id: user.id, email: user.email, role: user.role } : null;
   } catch (_) { return null; }
 }
 function cookieHeader(token, clear = false) {
