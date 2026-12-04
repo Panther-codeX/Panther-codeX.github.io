@@ -234,7 +234,16 @@ async function apiRoutes(request, env, ctx, url) {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return err("Only JPEG, PNG, and WEBP images are accepted.");
     const bytes = new Uint8Array(await file.arrayBuffer()); if (!validImage(bytes, file.type)) return err("Image contents do not match the declared file type.");
     const key = crypto.randomUUID();
-    await env.MEDIA.put("img/" + key, bytes, { metadata: { ownerId: String(user.id), contentType: file.type }, httpMetadata: { contentType: file.type, cacheControl: "public, max-age=31536000, immutable" } });
+    try {
+      await env.MEDIA.put("img/" + key, bytes, { metadata: { ownerId: String(user.id), contentType: file.type } });
+    } catch (storageError) {
+      console.error("image storage failed", storageError);
+      const detail = String(storageError?.message || storageError || "").toLowerCase();
+      if (detail.includes("free usage limit") || detail.includes("429") || detail.includes("quota")) {
+        return err("Image uploads are temporarily unavailable because today's media-storage quota has been reached. Please try again after the daily quota resets.", 429);
+      }
+      return err("Image upload failed. Please try again.", 503);
+    }
     return json({ imageKey: key, imageUrl: "/media/" + key }, 201);
   }
   if (method === "POST" && path === "/api/links") {
@@ -347,9 +356,7 @@ async function shortLinkPage(request, env, ctx, link) {
 async function continueLink(request, env, ctx, code) {
   const link = await getLink(env, code); if (!usable(link)) return new Response("This link is unavailable or expired.", { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   const ua = request.headers.get("User-Agent") || ""; if (BOT_RE.test(ua)) return new Response("Redirect is available to people using this link.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown"; const minute = Math.floor(Date.now() / 60000); const rateKey = "rate/" + hex(await hmac(env.SESSION_SECRET, ip + "|" + minute));
-  const old = Number(await env.MEDIA.get(rateKey) || 0); if (old >= 30) return new Response("Too many continue requests. Try again shortly.", { status: 429, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
-  ctx.waitUntil(env.MEDIA.put(rateKey, String(old + 1), { expirationTtl: 120 }));
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const day = new Date().toISOString().slice(0, 10); const visitHash = hex(await hmac(env.SESSION_SECRET, day + "|" + ip + "|" + ua.slice(0, 240))); const bucket = Math.floor(Date.now() / 900000);
   const prior = await env.DB.prepare("SELECT id FROM click_events WHERE link_id=? AND visitor_hash=? AND window_bucket=? LIMIT 1").bind(link.id, visitHash, bucket).first();
   if (!prior) {
