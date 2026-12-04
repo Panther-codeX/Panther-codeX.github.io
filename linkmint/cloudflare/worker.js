@@ -271,7 +271,8 @@ async function apiRoutes(request, env, ctx, url) {
     if (b.imageUrl) {
       let external; try { external = new URL(String(b.imageUrl).trim()); } catch (_) { return err("Image URL must be a valid public HTTP or HTTPS URL."); }
       if (!['http:', 'https:'].includes(external.protocol) || external.username || external.password) return err("Image URL must be a public HTTP or HTTPS URL without login credentials.");
-      imageKey = "url:" + external.toString().slice(0, 2048);
+      if (external.toString().length > 2048 || !/\.(?:jpe?g|png|webp|gif)$/i.test(external.pathname)) return err("Image URL must end in .jpg, .jpeg, .png, .webp, or .gif.");
+      imageKey = "url:" + external.toString();
     } else {
       imageKey = await updateOwnerImage(env, user.id, b.imageKey);
       if (imageKey === false) return err("Preview image does not belong to this account.", 403);
@@ -300,7 +301,8 @@ async function apiRoutes(request, env, ctx, url) {
     if (b.imageUrl) {
       let external; try { external = new URL(String(b.imageUrl).trim()); } catch (_) { return err("Image URL must be a valid public HTTP or HTTPS URL."); }
       if (!['http:', 'https:'].includes(external.protocol) || external.username || external.password) return err("Image URL must be a public HTTP or HTTPS URL without login credentials.");
-      imageKey = "url:" + external.toString().slice(0, 2048);
+      if (external.toString().length > 2048 || !/\.(?:jpe?g|png|webp|gif)$/i.test(external.pathname)) return err("Image URL must end in .jpg, .jpeg, .png, .webp, or .gif.");
+      imageKey = "url:" + external.toString();
     } else {
       imageKey = await updateOwnerImage(env, user.id, b.imageKey);
       if (imageKey === false) return err("Preview image does not belong to this account.", 403);
@@ -366,7 +368,8 @@ async function shortLinkPage(request, env, ctx, link) {
   const title = escapeHtml(link.title); const targetHost = escapeHtml(new URL(link.destination).hostname);
   const description = escapeHtml(link.description || "This short link redirects to " + targetHost + ".");
   const canonical = origin + "/" + encodeURIComponent(link.code); const image = link.image_key ? (String(link.image_key).startsWith("url:") ? String(link.image_key).slice(4) : origin + "/media/" + encodeURIComponent(link.image_key) + ".png") : "";
-  const ogImage = image ? '<meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:secure_url" content="' + escapeHtml(image) + '"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="' + escapeHtml(title) + '"><meta name="twitter:image" content="' + escapeHtml(image) + '">' : "";
+  const imageType = image ? (/\.webp(?:$|\?)/i.test(image) ? "image/webp" : /\.jpe?g(?:$|\?)/i.test(image) ? "image/jpeg" : /\.gif(?:$|\?)/i.test(image) ? "image/gif" : "image/png") : "";
+  const ogImage = image ? '<meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:secure_url" content="' + escapeHtml(image) + '"><meta property="og:image:type" content="' + imageType + '"><meta property="og:image:alt" content="' + escapeHtml(title) + '"><meta name="twitter:image" content="' + escapeHtml(image) + '">' : "";
   const preview = image ? '<img src="' + escapeHtml(image) + '" alt="Social preview" style="display:block;width:100%;max-height:260px;object-fit:contain;border:1px solid #e0e9e4;border-radius:12px;background:#f5f7f6;margin:18px 0">' : "";
   const meta = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><meta name="description" content="' + description + '"><link rel="canonical" href="' + canonical + '"><meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="' + canonical + '"><meta property="og:type" content="website">' + ogImage + '<meta name="twitter:card" content="' + (image ? "summary_large_image" : "summary") + '"><meta name="twitter:title" content="' + title + '"><meta name="twitter:description" content="' + description + '"><meta name="robots" content="noindex,nofollow">';
   if (BOT_RE.test(ua)) return page('<!doctype html><html lang="en"><head>' + meta + '</head><body><main><h1>' + title + '</h1><p>' + description + '</p><p>Redirect link. Destination: <a href="' + escapeHtml(link.destination) + '">' + targetHost + '</a></p></main></body></html>', 200, { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
