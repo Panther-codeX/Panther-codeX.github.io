@@ -271,7 +271,7 @@ async function apiRoutes(request, env, ctx, url) {
     if (b.imageUrl) {
       let external; try { external = new URL(String(b.imageUrl).trim()); } catch (_) { return err("Image URL must be a valid public HTTP or HTTPS URL."); }
       if (!['http:', 'https:'].includes(external.protocol) || external.username || external.password) return err("Image URL must be a public HTTP or HTTPS URL without login credentials.");
-      if (external.toString().length > 2048 || !/\.(?:jpe?g|png|webp|gif)$/i.test(external.pathname)) return err("Image URL must end in .jpg, .jpeg, .png, .webp, or .gif.");
+      if (external.toString().length > 2048) return err("Image URL must be 2048 characters or fewer.");
       imageKey = "url:" + external.toString();
     } else {
       imageKey = await updateOwnerImage(env, user.id, b.imageKey);
@@ -301,7 +301,7 @@ async function apiRoutes(request, env, ctx, url) {
     if (b.imageUrl) {
       let external; try { external = new URL(String(b.imageUrl).trim()); } catch (_) { return err("Image URL must be a valid public HTTP or HTTPS URL."); }
       if (!['http:', 'https:'].includes(external.protocol) || external.username || external.password) return err("Image URL must be a public HTTP or HTTPS URL without login credentials.");
-      if (external.toString().length > 2048 || !/\.(?:jpe?g|png|webp|gif)$/i.test(external.pathname)) return err("Image URL must end in .jpg, .jpeg, .png, .webp, or .gif.");
+      if (external.toString().length > 2048) return err("Image URL must be 2048 characters or fewer.");
       imageKey = "url:" + external.toString();
     } else {
       imageKey = await updateOwnerImage(env, user.id, b.imageKey);
